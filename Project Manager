@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(ProjectManagerApp());
+
+class ProjectManagerApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Project Manager',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: ProjectsScreen(),
+    );
+  }
+}
+
+class ProjectsScreen extends StatefulWidget {
+  @override
+  _ProjectsScreenState createState() => _ProjectsScreenState();
+}
+
+class _ProjectsScreenState extends State<ProjectsScreen> {
+  List<String> projectList = [
+    'Build Website',
+    'Design Logo',
+    'Develop Mobile App',
+  ];
+
+  void addProject(String projectName) {
+    setState(() {
+      projectList.add(projectName);
+    });
+  }
+
+  void navigateToAddProject() {
+    Navigator.of(context)
+        .push(MaterialPageRoute(
+            builder: (context) => AddProjectScreen()))
+        .then((newProjectName) {
+      if (newProjectName != null && newProjectName is String) {
+        addProject(newProjectName);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Projects'),
+      ),
+      body: ListView.builder(
+        itemCount: projectList.length,
+        itemBuilder: (context, index) {
+          return ListTile(
+            leading: Icon(Icons.folder),
+            title: Text(projectList[index]),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: navigateToAddProject,
+        child: Icon(Icons.add),
+      ),
+    );
+  }
+}
+
+class AddProjectScreen extends StatefulWidget {
+  @override
+  _AddProjectScreenState createState() => _AddProjectScreenState();
+}
+
+class _AddProjectScreenState extends State<AddProjectScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _projectNameController = TextEditingController();
+
+  void saveProject() {
+    if (_formKey.currentState!.validate()) {
+      final projectName = _projectNameController.text;
+      Navigator.of(context).pop(projectName);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Add New Project'),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _projectNameController,
+                decoration: InputDecoration(labelText: 'Project Name'),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter a project name';
+                  }
+                  return null;
+                },
+              ),
+              SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: saveProject,
+                child: Text('Save'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
